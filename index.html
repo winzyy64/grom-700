@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="GROM 700">
+<title>GROM 700</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    background: #eef1f5;
+    color: #181c22;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 12px;
+  }
+
+  .panel {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border: 2px solid #d5dbe3;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: 0 14px 36px rgba(24, 28, 34, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #e4e8ee;
+  }
+
+  .brand {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #12151a;
+  }
+
+  .readout {
+    text-align: right;
+  }
+
+  .mode-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #b46900;
+    text-transform: uppercase;
+  }
+
+  .hz-label {
+    font-size: 20px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #12151a;
+  }
+
+  .knobs-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 4px 0 2px;
+  }
+
+  .knob-box {
+    background: #f5f7fa;
+    border: 1.5px solid #dce2ea;
+    border-radius: 16px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .knob-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: #363e4a;
+  }
+
+  .knob-dial {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a414c, #181c22 72%);
+    border: 3px solid #c6ced8;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .knob-indicator {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 4px;
+    height: 22px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #f5a623;
+    transform-origin: 50% 28px;
+  }
+
+  .knob-value {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f252e;
+  }
+
+  .modes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .mode-btn {
+    border: 1.5px solid #d5dbe3;
+    background: #f5f7fa;
+    color: #252b34;
+    border-radius: 12px;
+    padding: 11px 6px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s, color 0.12s;
+  }
+
+  .mode-btn.active {
+    background: #fff3d9;
+    border-color: #d98200;
+    color: #8c5200;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .big-btn {
+    border: 2px solid #c8d0da;
+    background: #f7f8fa;
+    color: #12151a;
+    border-radius: 16px;
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: 0 4px 0 #cfd6df;
+    transition: transform 0.06s, background 0.08s, box-shadow 0.06s;
+  }
+
+  .big-btn.pressed {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #cfd6df;
+    background: #ffe9be;
+    border-color: #d98200;
+  }
+
+  .big-btn-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+  }
+
+  .big-btn-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #4f5968;
+    text-align: center;
+  }
+
+  .chirp-btn {
+    width: 100%;
+    border: 2px solid #c8d0da;
+    background: #f7f8fa;
+    color: #12151a;
+    border-radius: 15px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: 0 3px 0 #cfd6df;
+    transition: transform 0.06s, background 0.08s, border-color 0.08s;
+  }
+
+  .chirp-btn.pressed {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #cfd6df;
+    background: #ffe9be;
+    border-color: #d98200;
+  }
+
+  .chirp-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .chirp-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+  }
+
+  .chirp-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: #4f5968;
+  }
+
+  .chirp-badge {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #e7ecf2;
+    color: #363e4a;
+  }
+
+  .chirp-btn.pressed .chirp-badge {
+    background: #d98200;
+    color: #ffffff;
+  }
+
+  .install-row {
+    display: flex;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1.5px solid #e4e8ee;
+  }
+
+  .util-btn {
+    flex: 1;
+    border: 1.5px solid #d5dbe3;
+    background: #f5f7fa;
+    color: #252b34;
+    border-radius: 11px;
+    padding: 9px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .util-btn.primary {
+    background: #181c22;
+    border-color: #181c22;
+    color: #ffffff;
+  }
+
+  .share-hint {
+    font-size: 11px;
+    color: #4f5968;
+    text-align: center;
+    line-height: 1.35;
+    min-height: 15px;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="header">
+      <div class="brand">GROM 700</div>
+      <div class="readout">
+        <div class="mode-label" id="statusMode">STANDBY</div>
+        <div class="hz-label" id="hzDisplay">0 Гц</div>
+      </div>
+    </div>
+
+    <div class="knobs-row">
+      <div class="knob-box">
+        <div class="knob-title">OFF / VOL</div>
+        <div class="knob-dial" id="volKnob" title="Нажми или тяни вверх-вниз">
+          <div class="knob-indicator" id="volIndicator"></div>
+        </div>
+        <div class="knob-value" id="volValue">100%</div>
+      </div>
+
+      <div class="knob-box">
+        <div class="knob-title">РЕЖИМ</div>
+        <div class="knob-dial" id="modeKnob" title="Нажми для переключения">
+          <div class="knob-indicator" id="modeIndicator"></div>
+        </div>
+        <div class="knob-value" id="modeKnobValue">STANDBY</div>
+      </div>
+    </div>
+
+    <div class="modes-grid" id="modesGrid">
+      <button type="button" class="mode-btn" data-mode="HI-LO">HI-LO</button>
+      <button type="button" class="mode-btn" data-mode="YELP">YELP</button>
+      <button type="button" class="mode-btn" data-mode="WAIL">WAIL</button>
+      <button type="button" class="mode-btn active" data-mode="STANDBY">STANDBY</button>
+      <button type="button" class="mode-btn" data-mode="PA">PA</button>
+      <button type="button" class="mode-btn" data-mode="RADIO">RADIO</button>
+    </div>
+
+    <div class="actions-row">
+      <button type="button" class="big-btn" id="manBtn">
+        <span class="big-btn-title">MAN</span>
+        <span class="big-btn-sub">ручная сирена — держи</span>
+      </button>
+      <button type="button" class="big-btn" id="hornBtn">
+        <span class="big-btn-title">HORN</span>
+        <span class="big-btn-sub">ревун, пока держишь</span>
+      </button>
+    </div>
+
+    <button type="button" class="chirp-btn" id="analogBtn">
+      <span class="chirp-left">
+        <span class="chirp-title">MAN АНАЛОГ</span>
+        <span class="chirp-sub">кря-кря и протяжка 555–1558 Гц</span>
+      </span>
+      <span class="chirp-badge" id="analogBadge">КРЯК</span>
+    </button>
+
+    <div class="install-row">
+      <button type="button" class="util-btn primary" id="installBtn">На главный экран</button>
+      <button type="button" class="util-btn" id="copyLinkBtn">Скопировать ссылку</button>
+    </div>
+    <div class="share-hint" id="shareHint"></div>
+  </div>
+
+<script>
+(() => {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  const modes = ["STANDBY", "WAIL", "YELP", "HI-LO", "PA", "RADIO"];
+
+  function readStateFromUrl() {
+    const searchParams = new URLSearchParams(location.search);
+    const hashRaw = location.hash.startsWith("#") ? location.hash.slice(1) : "";
+    const hashParams = new URLSearchParams(hashRaw);
+
+    const rawMode = (hashParams.get("mode") || searchParams.get("mode") || "").toUpperCase();
+    const rawVol = parseFloat(hashParams.get("vol") ?? searchParams.get("vol") ?? "");
+
+    return {
+      mode: modes.includes(rawMode) ? rawMode : "STANDBY",
+      vol: Number.isFinite(rawVol) ? Math.max(0, Math.min(1, rawVol)) : 1.0
+    };
+  }
+
+  const initial = readStateFromUrl();
+  let currentMode = initial.mode;
+  let volume = initial.vol;
+
+  function buildHashString() {
+    return `#mode=${encodeURIComponent(currentMode)}&vol=${volume.toFixed(2)}`;
+  }
+
+  function buildShareUrl() {
+    const base = location.href.split("#")[0];
+    return `${base}${buildHashString()}`;
+  }
+
+  let audioCtx = null;
+  let masterGain = null;
+  let hornBus = null;
+
+  let manOsc1 = null;
+  let manOsc2 = null;
+  let manFilter = null;
+  let manGain = null;
+  let manHeld = false;
+  let manActive = false;
+  let manFreq = 980;
+
+  let analogOsc = null;
+  let analogFormant = null;
+  let analogGain = null;
+  let analogHeld = false;
+  let analogActive = false;
+  let analogFreq = 555;
+  let analogHoldTime = 0;
+
+  let hornOsc1 = null;
+  let hornOsc2 = null;
+  let hornOsc3 = null;
+  let hornGain = null;
+  let hornHeld = false;
+
+  let modeOsc1 = null;
+  let modeOsc2 = null;
+  let modeFilter = null;
+  let modeGain = null;
+  let modePhase = 0;
+
+  let paStream = null;
+  let paSource = null;
+  let paGain = null;
+  let paActive = false;
+
+  let lastTime = performance.now();
+  let deferredPrompt = null;
+
+  const statusModeEl = document.getElementById("statusMode");
+  const hzDisplayEl = document.getElementById("hzDisplay");
+  const volKnobEl = document.getElementById("volKnob");
+  const volIndicatorEl = document.getElementById("volIndicator");
+  const volValueEl = document.getElementById("volValue");
+  const modeKnobEl = document.getElementById("modeKnob");
+  const modeIndicatorEl = document.getElementById("modeIndicator");
+  const modeKnobValueEl = document.getElementById("modeKnobValue");
+  const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+  const manBtn = document.getElementById("manBtn");
+  const hornBtn = document.getElementById("hornBtn");
+  const analogBtn = document.getElementById("analogBtn");
+  const analogBadge = document.getElementById("analogBadge");
+  const installBtn = document.getElementById("installBtn");
+  const copyLinkBtn = document.getElementById("copyLinkBtn");
+  const shareHint = document.getElementById("shareHint");
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  function syncUrlState() {
+    const hash = buildHashString();
+    try {
+      history.replaceState(null, "", hash);
+    } catch (_) {
+      location.hash = hash;
+    }
+  }
+
+  window.addEventListener("hashchange", () => {
+    const next = readStateFromUrl();
+    currentMode = next.mode;
+    volume = next.vol;
+    updateVolumeUI(false);
+    updateModeUI(false);
+  });
+
+  installBtn.addEventListener("click", async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return;
+    }
+    shareHint.textContent = "В Chrome нажми меню «⋮» → «Добавить на главный экран».";
+  });
+
+  copyLinkBtn.addEventListener("click", async () => {
+    const link = buildShareUrl();
+    try {
+      await navigator.clipboard.writeText(link);
+      shareHint.textContent = `Скопировано: ${link}`;
+    } catch (_) {
+      shareHint.textContent = link;
+    }
+  });
+
+  function createHornWave(ctx) {
+    const harmonics = 20;
+    const real = new Float32Array(harmonics);
+    const imag = new Float32Array(harmonics);
+    for (let k = 1; k < harmonics; k++) {
+      const oddBoost = k % 2 === 1 ? 1.0 : 0.42;
+      const form = 1 / Math.pow(k, 0.88);
+      imag[k] = oddBoost * form;
+    }
+    return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+  }
+
+  function createOriginalVideoWave(ctx) {
+    const harmonics = 16;
+    const real = new Float32Array(harmonics);
+    const imag = new Float32Array(harmonics);
+    const weights = [0, 1.0, 0.14, 0.36, 0.04, 0.16, 0.015, 0.075, 0.008, 0.035, 0.004, 0.016, 0.002, 0.007, 0.001, 0.003];
+    for (let k = 1; k < harmonics; k++) {
+      imag[k] = weights[k] || 0;
+    }
+    return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+  }
+
+  function createBrightClipper(ctx, drive = 12) {
+    const shaper = ctx.createWaveShaper();
+    const n = 44100;
+    const curve = new Float32Array(n);
+    const deg = Math.PI / 180;
+    for (let i = 0; i < n; i++) {
+      const x = (i * 2) / n - 1;
+      curve[i] = ((3 + drive) * x * 20 * deg) / (Math.PI + drive * Math.abs(x));
+    }
+    shaper.curve = curve;
+    shaper.oversample = "2x";
+    return shaper;
+  }
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+
+      hornBus = audioCtx.createGain();
+      hornBus.gain.value = 1.0;
+
+      const presenceShelf = audioCtx.createBiquadFilter();
+      presenceShelf.type = "highshelf";
+      presenceShelf.frequency.value = 1900;
+      presenceShelf.gain.value = 8.5;
+
+      const brightPeak = audioCtx.createBiquadFilter();
+      brightPeak.type = "peaking";
+      brightPeak.frequency.value = 2950;
+      brightPeak.Q.value = 1.5;
+      brightPeak.gain.value = 7.5;
+
+      const compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -13;
+      compressor.knee.value = 8;
+      compressor.ratio.value = 7;
+      compressor.attack.value = 0.002;
+      compressor.release.value = 0.08;
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = volume * 0.48;
+
+      hornBus.connect(presenceShelf);
+      presenceShelf.connect(brightPeak);
+      brightPeak.connect(compressor);
+      compressor.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+  }
+
+  function updateVolumeUI(sync = true) {
+    const deg = -135 + volume * 270;
+    volIndicatorEl.style.transform = `rotate(${deg}deg)`;
+    volValueEl.textContent = volume <= 0.01 ? "OFF" : `${Math.round(volume * 100)}%`;
+    if (masterGain && audioCtx) {
+      masterGain.gain.setTargetAtTime(volume * 0.48, audioCtx.currentTime, 0.015);
+    }
+    if (sync) syncUrlState();
+  }
+
+  function updateModeUI(sync = true) {
+    const idx = modes.indexOf(currentMode);
+    const deg = -125 + (idx / (modes.length - 1)) * 250;
+    modeIndicatorEl.style.transform = `rotate(${deg}deg)`;
+    modeKnobValueEl.textContent = currentMode;
+    modeButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mode === currentMode);
+    });
+    syncAutoModeSound();
+    syncPaMode();
+    if (sync) syncUrlState();
+  }
+
+  async function syncPaMode() {
+    if (currentMode !== "PA") {
+      paActive = false;
+      if (paGain && audioCtx) {
+        paGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.015);
+      }
+      if (paStream) {
+        paStream.getTracks().forEach((t) => t.stop());
+        paStream = null;
+      }
+      if (paSource) {
+        try { paSource.disconnect(); } catch (_) {}
+        paSource = null;
+      }
+      return;
+    }
+
+    ensureAudio();
+    if (paActive) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      shareHint.textContent = "Микрофон PA работает по HTTPS (откройте через https:// ссылку).";
+      return;
+    }
+
+    try {
+      paStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: false
+        }
+      });
+
+      if (currentMode !== "PA") {
+        paStream.getTracks().forEach((t) => t.stop());
+        paStream = null;
+        return;
+      }
+
+      paSource = audioCtx.createMediaStreamSource(paStream);
+
+      const paHp = audioCtx.createBiquadFilter();
+      paHp.type = "highpass";
+      paHp.frequency.value = 380;
+
+      const paLp = audioCtx.createBiquadFilter();
+      paLp.type = "lowpass";
+      paLp.frequency.value = 3450;
+
+      const paHorn1 = audioCtx.createBiquadFilter();
+      paHorn1.type = "peaking";
+      paHorn1.frequency.value = 1480;
+      paHorn1.Q.value = 2.1;
+      paHorn1.gain.value = 10.5;
+
+      const paHorn2 = audioCtx.createBiquadFilter();
+      paHorn2.type = "peaking";
+      paHorn2.frequency.value = 2450;
+      paHorn2.Q.value = 2.4;
+      paHorn2.gain.value = 8.0;
+
+      const paClip = createBrightClipper(audioCtx, 26);
+      paGain = audioCtx.createGain();
+      paGain.gain.value = 0.95;
+
+      paSource.connect(paHp);
+      paHp.connect(paLp);
+      paLp.connect(paHorn1);
+      paHorn1.connect(paHorn2);
+      paHorn2.connect(paClip);
+      paClip.connect(paGain);
+      paGain.connect(hornBus);
+
+      paActive = true;
+      shareHint.textContent = "";
+    } catch (_) {
+      paActive = false;
+      shareHint.textContent = "Разрешите доступ к микрофону в Chrome для режима PA.";
+    }
+  }
+
+  function syncAutoModeSound() {
+    const needsAuto = currentMode === "WAIL" || currentMode === "YELP" || currentMode === "HI-LO";
+    if (!needsAuto) {
+      if (modeGain && audioCtx) {
+        modeGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+      }
+      return;
+    }
+    ensureAudio();
+    if (!modeOsc1) {
+      const wave = createHornWave(audioCtx);
+      modeOsc1 = audioCtx.createOscillator();
+      modeOsc2 = audioCtx.createOscillator();
+      modeFilter = audioCtx.createBiquadFilter();
+      modeGain = audioCtx.createGain();
+
+      modeOsc1.setPeriodicWave(wave);
+      modeOsc2.type = "square";
+
+      modeFilter.type = "highpass";
+      modeFilter.frequency.value = 540;
+
+      const mix2 = audioCtx.createGain();
+      mix2.gain.value = 0.48;
+
+      const clipper = createBrightClipper(audioCtx, 11);
+      modeGain.gain.value = 0;
+
+      modeOsc1.connect(modeFilter);
+      modeOsc2.connect(mix2);
+      mix2.connect(modeFilter);
+      modeFilter.connect(clipper);
+      clipper.connect(modeGain);
+      modeGain.connect(hornBus);
+
+      modeOsc1.start();
+      modeOsc2.start();
+    }
+  }
+
+  function startMan() {
+    ensureAudio();
+    if (!manOsc1) {
+      const wave = createHornWave(audioCtx);
+      manOsc1 = audioCtx.createOscillator();
+      manOsc2 = audioCtx.createOscillator();
+      manFilter = audioCtx.createBiquadFilter();
+      manGain = audioCtx.createGain();
+
+      manOsc1.setPeriodicWave(wave);
+      manOsc2.type = "square";
+
+      manFilter.type = "highpass";
+      manFilter.frequency.value = 600;
+
+      const mix2 = audioCtx.createGain();
+      mix2.gain.value = 0.52;
+
+      const clipper = createBrightClipper(audioCtx, 13);
+      manGain.gain.value = 0;
+
+      manOsc1.connect(manFilter);
+      manOsc2.connect(mix2);
+      mix2.connect(manFilter);
+      manFilter.connect(clipper);
+      clipper.connect(manGain);
+      manGain.connect(hornBus);
+
+      manOsc1.start();
+      manOsc2.start();
+    }
+    if (!manActive) {
+      manFreq = 980;
+      manActive = true;
+    } else if (manFreq < 960) {
+      manFreq = 960;
+    }
+    manHeld = true;
+    manBtn.classList.add("pressed");
+  }
+
+  function stopMan() {
+    manHeld = false;
+    manBtn.classList.remove("pressed");
+  }
+
+  function startAnalog() {
+    ensureAudio();
+    if (!analogOsc) {
+      const originalWave = createOriginalVideoWave(audioCtx);
+      analogOsc = audioCtx.createOscillator();
+      const analogHp = audioCtx.createBiquadFilter();
+      analogFormant = audioCtx.createBiquadFilter();
+      const analogLp = audioCtx.createBiquadFilter();
+      analogGain = audioCtx.createGain();
+
+      analogOsc.setPeriodicWave(originalWave);
+
+      analogHp.type = "highpass";
+      analogHp.frequency.value = 460;
+
+      analogFormant.type = "peaking";
+      analogFormant.frequency.value = 1380;
+      analogFormant.Q.value = 1.45;
+      analogFormant.gain.value = 6.5;
+
+      analogLp.type = "lowpass";
+      analogLp.frequency.value = 3400;
+      analogLp.Q.value = 0.65;
+
+      analogGain.gain.value = 0;
+
+      analogOsc.connect(analogHp);
+      analogHp.connect(analogFormant);
+      analogFormant.connect(analogLp);
+      analogLp.connect(analogGain);
+      analogGain.connect(masterGain);
+
+      analogOsc.start();
+    }
+    if (!analogActive) {
+      analogFreq = 555;
+      analogActive = true;
+    } else if (analogFreq < 685) {
+      analogFreq = 685;
+    }
+    analogHeld = true;
+    analogHoldTime = 0;
+    analogBtn.classList.add("pressed");
+    analogBadge.textContent = "ЗВУК";
+  }
+
+  function stopAnalog() {
+    analogHeld = false;
+    analogBtn.classList.remove("pressed");
+    analogBadge.textContent = "КРЯК";
+  }
+
+  function startHorn() {
+    ensureAudio();
+    if (!hornOsc1) {
+      hornOsc1 = audioCtx.createOscillator();
+      hornOsc2 = audioCtx.createOscillator();
+      hornOsc3 = audioCtx.createOscillator();
+      const hornPeak = audioCtx.createBiquadFilter();
+      const clipper = createBrightClipper(audioCtx, 30);
+      hornGain = audioCtx.createGain();
+
+      hornOsc1.type = "sawtooth";
+      hornOsc2.type = "square";
+      hornOsc3.type = "sawtooth";
+
+      hornOsc1.frequency.value = 165;
+      hornOsc2.frequency.value = 212;
+      hornOsc3.frequency.value = 330;
+
+      const mix2 = audioCtx.createGain();
+      mix2.gain.value = 0.75;
+      const mix3 = audioCtx.createGain();
+      mix3.gain.value = 0.45;
+
+      hornPeak.type = "peaking";
+      hornPeak.frequency.value = 1350;
+      hornPeak.Q.value = 1.6;
+      hornPeak.gain.value = 9;
+
+      hornGain.gain.value = 0;
+
+      hornOsc1.connect(hornPeak);
+      hornOsc2.connect(mix2);
+      mix2.connect(hornPeak);
+      hornOsc3.connect(mix3);
+      mix3.connect(hornPeak);
+
+      hornPeak.connect(clipper);
+      clipper.connect(hornGain);
+      hornGain.connect(hornBus);
+
+      hornOsc1.start();
+      hornOsc2.start();
+      hornOsc3.start();
+    }
+    hornHeld = true;
+    hornBtn.classList.add("pressed");
+    hornGain.gain.setTargetAtTime(0.88, audioCtx.currentTime, 0.005);
+  }
+
+  function stopHorn() {
+    hornHeld = false;
+    hornBtn.classList.remove("pressed");
+    if (hornGain && audioCtx) {
+      hornGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.006);
+    }
+  }
+
+  function bindHold(el, onDown, onUp) {
+    el.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      onDown();
+    });
+    const end = () => onUp();
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("lostpointercapture", end);
+  }
+
+  bindHold(manBtn, startMan, stopMan);
+  bindHold(hornBtn, startHorn, stopHorn);
+  bindHold(analogBtn, startAnalog, stopAnalog);
+
+  modeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentMode = btn.dataset.mode;
+      updateModeUI();
+    });
+  });
+
+  modeKnobEl.addEventListener("click", () => {
+    const next = (modes.indexOf(currentMode) + 1) % modes.length;
+    currentMode = modes[next];
+    updateModeUI();
+  });
+
+  let draggingVol = false;
+  let dragStartY = 0;
+  let dragStartVol = 1;
+
+  volKnobEl.addEventListener("pointerdown", (e) => {
+    draggingVol = true;
+    dragStartY = e.clientY;
+    dragStartVol = volume;
+    volKnobEl.setPointerCapture(e.pointerId);
+  });
+
+  volKnobEl.addEventListener("pointermove", (e) => {
+    if (!draggingVol) return;
+    const delta = (dragStartY - e.clientY) / 110;
+    volume = Math.max(0, Math.min(1, dragStartVol + delta));
+    updateVolumeUI();
+  });
+
+  volKnobEl.addEventListener("pointerup", (e) => {
+    if (!draggingVol) return;
+    draggingVol = false;
+    if (Math.abs(e.clientY - dragStartY) < 4) {
+      volume = volume > 0.05 ? Math.max(0, +(volume - 0.25).toFixed(2)) : 1.0;
+      updateVolumeUI();
+    }
+  });
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    let displayHz = 0;
+    let displayStatus = currentMode;
+
+    if (manActive && manOsc1 && manGain && audioCtx) {
+      if (manHeld) {
+        const riseRate = manFreq < 1260 ? 1680 : (manFreq < 1420 ? 1120 : 640);
+        manFreq = Math.min(1480, manFreq + dt * riseRate);
+        manGain.gain.setTargetAtTime(0.9, audioCtx.currentTime, 0.005);
+        displayStatus = "MAN";
+      } else {
+        const fallRate = manFreq > 1120 ? 1950 : (manFreq > 900 ? 1500 : 1280);
+        manFreq -= dt * fallRate;
+        if (manFreq <= 720) {
+          manFreq = 720;
+          manActive = false;
+          manGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.006);
+        }
+      }
+      manOsc1.frequency.setTargetAtTime(manFreq, audioCtx.currentTime, 0.003);
+      manOsc2.frequency.setTargetAtTime(manFreq * 1.0015, audioCtx.currentTime, 0.003);
+      if (manActive) {
+        displayHz = Math.round(manFreq);
+      }
+    }
+
+    if (analogActive && analogOsc && analogGain && audioCtx) {
+      if (analogHeld) {
+        analogHoldTime += dt;
+        const snap = analogHoldTime < 0.048 ? 2.3 : 1.0;
+        const baseRise = analogFreq < 920 ? 1640 : (analogFreq < 1380 ? 980 : 460);
+        analogFreq = Math.min(1558, analogFreq + dt * baseRise * snap);
+        analogGain.gain.setTargetAtTime(0.98, audioCtx.currentTime, 0.0015);
+        displayStatus = "MANUAL";
+      } else {
+        const fallRate = analogFreq > 1200 ? 740 : (analogFreq > 830 ? 560 : 465);
+        analogFreq -= dt * fallRate;
+        if (analogFreq <= 555) {
+          analogFreq = 555;
+          analogActive = false;
+          analogGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.007);
+        }
+      }
+
+      analogOsc.frequency.setTargetAtTime(analogFreq, audioCtx.currentTime, 0.0015);
+      analogFormant.frequency.setTargetAtTime(analogFreq * 1.55, audioCtx.currentTime, 0.003);
+
+      if (analogActive) {
+        displayHz = Math.round(analogFreq);
+      }
+    }
+
+    const autoActive = !manActive && !analogActive && !hornHeld &&
+      (currentMode === "WAIL" || currentMode === "YELP" || currentMode === "HI-LO");
+
+    if (modeOsc1 && modeGain && audioCtx) {
+      if (autoActive) {
+        let freq = 950;
+        if (currentMode === "WAIL") {
+          modePhase += dt * 0.44;
+          const wave = 0.5 - 0.5 * Math.cos(modePhase * Math.PI * 2);
+          freq = 750 + wave * 730;
+        } else if (currentMode === "YELP") {
+          modePhase += dt * 3.35;
+          const wave = 0.5 - 0.5 * Math.cos(modePhase * Math.PI * 2);
+          freq = 820 + wave * 660;
+        } else if (currentMode === "HI-LO") {
+          modePhase += dt * 1.65;
+          freq = Math.floor(modePhase) % 2 === 0 ? 820 : 1120;
+        }
+        modeOsc1.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.005);
+        modeOsc2.frequency.setTargetAtTime(freq * 1.0015, audioCtx.currentTime, 0.005);
+        modeGain.gain.setTargetAtTime(0.7, audioCtx.currentTime, 0.01);
+        displayHz = Math.round(freq);
+      } else {
+        modeGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.01);
+      }
+    }
+
+    if (paGain && audioCtx) {
+      const duckPa = (manActive || analogActive || hornHeld || autoActive) ? 0.12 : 0.95;
+      paGain.gain.setTargetAtTime(paActive ? duckPa : 0, audioCtx.currentTime, 0.012);
+    }
+
+    if (hornHeld) {
+      displayStatus = "HORN";
+      if (!displayHz) displayHz = 165;
+    } else if (paActive && !manActive && !analogActive && !autoActive) {
+      displayStatus = "PA • ГГС";
+    }
+
+    statusModeEl.textContent = displayStatus;
+    hzDisplayEl.textContent = displayHz > 0 ? `${displayHz} Гц` : "0 Гц";
+
+    requestAnimationFrame(tick);
+  }
+
+  updateVolumeUI();
+  updateModeUI();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
